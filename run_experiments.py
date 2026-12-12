@@ -54,7 +54,7 @@ nn_dist = calculate_tour_distance(nn_tour, DIST_MATRIX)
 
 while True:
     print("\n======EXPERIMENTS MENU=====")
-    print("0.Exit")
+    print("0. Exit")
     print("1. Data Validation and Baselines")
     print("2. Run All Experiments")
     print("3. SA Example runs")
