@@ -23,7 +23,7 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
 
 os.makedirs("figures", exist_ok=True)
 
-#SA things
+#SA Parameter Configuration and Setups
 T0, mean_increase = estimate_T0(
     dist_matrix = DIST_MATRIX,
     seed=42,
@@ -80,7 +80,7 @@ while True:
             print(f"\nCheck d(1, 50): {DIST_MATRIX[0, 49]:.6f} km (Expected: {np.sqrt(205):.6f} km)")
 
             print(f"\nRandom Baseline (seed=42): {random_dist:.2f} km")
-            print(f"\nNearest-Neighbor Baseline (L_NN): {nn_dist:.2f} km")
+            print(f"Nearest-Neighbor Baseline (L_NN): {nn_dist:.2f} km\n")
 
             pd.DataFrame([
                 {"Baseline": "Random (seed 42)", "Distance (km)": random_dist, "Tour": str([int(c) for c in random_tour])},
@@ -96,33 +96,26 @@ while True:
             plot_route(cities_df, nn_tour, DIST_MATRIX, "Nearest-Neighbor Baseline")
 
         case 2: 
-            #================= Task E: Controlled Experiment and Comparison =================
+            #Task E: Controlled Experiment and Comparison ====================================================
+            
+            #--------------------------------------------
+            # 1. RUN ALL TEST
+            #--------------------------------------------
+            run_automated_tests(cities_df, DIST_MATRIX)
+            test_sa()
+            test_ga()
 
-            # Save automated test results as evidence
-            test_log = io.StringIO()
-            with contextlib.redirect_stdout(test_log):
-                run_automated_tests(cities_df, DIST_MATRIX)
-                test_sa()
-                test_ga()
-            print(test_log.getvalue())
-            with open("test_results.txt", "w", encoding="utf-8") as f:
-                f.write(test_log.getvalue())
+            #--------------------------------------------
+            # 2. ALGORITHM TUNING
+            #--------------------------------------------
 
-            # Save seed lists as evidence
-            pd.DataFrame([
-                {"Purpose": "SA tuning", "Seeds": str(TUNING_SEED)},
-                {"Purpose": "GA tuning", "Seeds": "[100, 101, 102, 103, 104]"},
-                {"Purpose": "Final experiments (SA and GA)", "Seeds": "0-29"},
-                {"Purpose": "Random baseline", "Seeds": "42"},
-                {"Purpose": "T0 estimation", "Seeds": "42"}
-            ]).to_csv("seeds_used.csv", index=False)
-
-            # E1a. SA cooling-rate settings ---------------------------------------
+            # E1a. SA cooling-rate settings -------------
             for cooling_rate in cooling_rates:
 
                 tuning_results = []
                 tuning_histories = []
 
+                #Loop through the parameter
                 for i, params in enumerate(param_config, start=1):
 
                     best_tour, best_dist, history, worsening_moves,evaluation_count,runtime = simulated_annealing(
@@ -135,6 +128,7 @@ while True:
                         worsening_tour = False
                     )
 
+                    #Add SA tuning history
                     tuning_histories.append({
                         "Run": i,
                         "Seed": params["SEED"],
@@ -144,6 +138,7 @@ while True:
                         "Best Distance": best_dist
                     })
 
+                    #Add SA tuning result 
                     tuning_results.append({
                         "Run": i,
                         "Seed": params["SEED"],
@@ -162,6 +157,7 @@ while True:
                 print(f"\nCooling Rate {cr:.4f}:")
                 print(df_cr)
 
+            #Create tuning summary
             sa_tuning_summary = pd.concat(all_tuning_results.values()).groupby("Cooling Rate")["Best Distance"].agg(
                 mean="mean", median="median", std="std", min="min", max="max").round(3)
             print(sa_tuning_summary)
