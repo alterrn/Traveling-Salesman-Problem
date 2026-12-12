@@ -23,6 +23,24 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
 
 os.makedirs("figures", exist_ok=True)
 
+#SA parameter configuration and setups
+T0, mean_increase = estimate_T0(
+    dist_matrix = DIST_MATRIX,
+    seed=42,
+    p0=0.8,
+    samples=20000
+)
+TUNING_T0 = round(T0)
+TUNING_MEVAL = 5000
+TUNING_SEED = [42,80,100,120,121]
+cooling_rates = [0.99,0.998]
+param_config = [{"SEED":s, "INITIAL_TEMPERATURE": TUNING_T0} for s in TUNING_SEED]
+
+all_tuning_results = {}
+all_tuning_histories = {}
+tuning_results = []
+tuning_histories = []
+
 #GA settings (option 2 overwrites FINAL_GA after tuning; option 4 uses the saved tuned value if it exists)
 FIXED_GA = dict(pop_size=50, crossover_rate=0.9, tournament_k=3, elite_size=2, mutation_type="inversion")
 if os.path.exists("ga_parameters.csv"):
@@ -93,28 +111,10 @@ while True:
             #--------------------------------------------
             # 2. SA ALGORITHM TUNING
             #--------------------------------------------
+            
 
             # E1a. SA cooling-rate settings 
             for cooling_rate in cooling_rates:
-
-                T0, mean_increase = estimate_T0(
-                    dist_matrix = DIST_MATRIX,
-                    seed=42,
-                    p0=0.8,
-                    samples=20000
-                )
-
-                #SA parameter configuration and setups
-                TUNING_T0 = round(T0)
-                TUNING_MEVAL = 5000
-                TUNING_SEED = [42,80,100,120,121]
-                cooling_rates = [0.99,0.998]
-                param_config = [{"SEED":s, "INITIAL_TEMPERATURE": TUNING_T0} for s in TUNING_SEED]
-
-                all_tuning_results = {}
-                all_tuning_histories = {}
-                tuning_results = []
-                tuning_histories = []
 
                 #Loop through the parameter
                 for i, params in enumerate(param_config, start=1):
