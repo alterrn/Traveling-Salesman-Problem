@@ -1,9 +1,0 @@
-Metric,Value
-Best-found distance,706.747136834655
-Mean final distance,740.8924575788018
-Median final distance,740.9801683122341
-Standard deviation,16.234878814262785
-Mean runtime (seconds),0.32425199666564974
-Evaluations per run,20000.0
-Total evaluations,600000.0
-Mean improvement (%),14.404061366184656
