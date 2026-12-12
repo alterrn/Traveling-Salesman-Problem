@@ -1,5 +1,6 @@
 #Visualization 
 
+import re
 import matplotlib.pyplot as plt
 import pandas as pd
 from data_utils import cities_df, DIST_MATRIX, rotate_to_city_1, calculate_tour_distance, validate_tour
@@ -13,9 +14,11 @@ def plot_city_map(df):
         plt.annotate(str(int(r["city_id"])), (r["x_km"] + 0.8, r["y_km"] + 0.8), fontsize=7.5)
     plt.title("50-City Symmetric TSP Map")
     plt.xlabel("X (km)"); plt.ylabel("Y (km)"); plt.grid(True, linestyle="--", alpha=0.5); plt.legend()
-    plt.tight_layout(); plt.show()
+    plt.tight_layout(); 
+    plt.savefig("figures/city_map.png", dpi=200, bbox_inches="tight")
+    plt.close()
 
-def plot_route(df, tour, dist_matrix, title="TSP Route"):
+def plot_route(df, tour, dist_matrix, title="TSP Route", show = False):
     tour = rotate_to_city_1(tour)
     coords = df.set_index("city_id")[["x_km", "y_km"]].loc[tour].to_numpy()
     plt.figure(figsize=(7, 5))
@@ -26,10 +29,15 @@ def plot_route(df, tour, dist_matrix, title="TSP Route"):
         plt.annotate(str(cid), (x + 0.7, y + 0.7), fontsize=7.5)
     plt.title(f"{title} (Distance: {calculate_tour_distance(tour, dist_matrix):.2f} km)")
     plt.xlabel("X (km)"); plt.ylabel("Y (km)"); plt.grid(True, linestyle="--", alpha=0.5); plt.legend()
-    plt.tight_layout(); plt.show()
+    plt.tight_layout(); 
+    plt.savefig("figures/" + re.sub(r"[^A-Za-z0-9]+", "_", title) + ".png", dpi=200, bbox_inches="tight")
+    if show:
+        plt.show()
+    plt.close()
 
 
-def sa_results(best_tour, best_dist, history, worsening_moves, evaluation_count, runtime, seed):
+def sa_results(best_tour, best_dist, history, worsening_moves, evaluation_count, runtime, seed,
+               route_title="Simulated Annealing", save="figures/sa_behaviour.png", show=False):
     sa_history_df = pd.DataFrame(history)
     worsening_moves_df = pd.DataFrame(worsening_moves)
 
@@ -51,12 +59,13 @@ def sa_results(best_tour, best_dist, history, worsening_moves, evaluation_count,
         cities_df,
         best_tour,
         DIST_MATRIX,
-        title="Simulated Annealing"
+        title=route_title,
+        show=show
     )
 
     print("\n--------------------------Simulated Annealing Visualization--------------------------\n")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(19, 6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
 
     ax1.plot(
         sa_history_df["Evaluation"],
@@ -90,10 +99,14 @@ def sa_results(best_tour, best_dist, history, worsening_moves, evaluation_count,
     ax2.legend()
     ax2.grid(True)
 
-    plt.show()
+    plt.tight_layout()
+    plt.savefig(save, dpi=200, bbox_inches="tight")
+    if show:
+        plt.show()
+    plt.close()
 
 
-def plot_ga_behaviour(res, save="ga_behaviour.png"):
+def plot_ga_behaviour(res, save="figures/ga_behaviour.png", show=False):
     
     ev, best, mean = zip(*res["history"])
     plt.figure(figsize=(7, 4))
@@ -102,5 +115,7 @@ def plot_ga_behaviour(res, save="ga_behaviour.png"):
     plt.xlabel("Objective evaluations"); plt.ylabel("Tour distance (km)")
     plt.title(f"GA behaviour (seed {res['params']['seed']}, mutation rate {res['params']['mutation_rate']})")
     plt.legend(); plt.grid(alpha=0.3); plt.tight_layout()
-    plt.savefig(save, dpi=150); plt.show()
-
+    plt.savefig(save, dpi=150)
+    if show:
+        plt.show()
+    plt.close()
