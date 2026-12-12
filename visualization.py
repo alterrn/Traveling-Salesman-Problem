@@ -54,7 +54,7 @@ def sa_results(best_tour, best_dist, history, worsening_moves, evaluation_count,
     print("\n--------------------------Simulated Annealing Worsening Moves--------------------------\n")
     print(worsening_moves_df.drop(columns=["Tour Before", "Tour After"], errors="ignore").head(10))
 
-    print("\n--------------------------Simulated Annealing Route--------------------------\n")
+    # plot route
     plot_route(
         cities_df,
         best_tour,
@@ -62,10 +62,8 @@ def sa_results(best_tour, best_dist, history, worsening_moves, evaluation_count,
         title=route_title,
         show=show
     )
-
-    print("\n--------------------------Simulated Annealing Visualization--------------------------\n")
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
+    #SA visualize
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 5))
 
     ax1.plot(
         sa_history_df["Evaluation"],

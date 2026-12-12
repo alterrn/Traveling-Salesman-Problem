@@ -23,21 +23,6 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
 
 os.makedirs("figures", exist_ok=True)
 
-#SA Parameter Configuration and Setups
-T0, mean_increase = estimate_T0(
-    dist_matrix = DIST_MATRIX,
-    seed=42,
-    p0=0.8,
-    samples=20000
-)
-TUNING_T0 = round(T0)
-TUNING_MEVAL = 5000
-TUNING_SEED = [42,80,100,120,121]
-all_tuning_results = {}
-all_tuning_histories = {}
-cooling_rates = [0.99,0.998]
-param_config = [{"SEED":s, "INITIAL_TEMPERATURE": TUNING_T0} for s in TUNING_SEED]
-
 #GA settings (option 2 overwrites FINAL_GA after tuning; option 4 uses the saved tuned value if it exists)
 FIXED_GA = dict(pop_size=50, crossover_rate=0.9, tournament_k=3, elite_size=2, mutation_type="inversion")
 if os.path.exists("ga_parameters.csv"):
@@ -106,12 +91,28 @@ while True:
             test_ga()
 
             #--------------------------------------------
-            # 2. ALGORITHM TUNING
+            # 2. SA ALGORITHM TUNING
             #--------------------------------------------
 
-            # E1a. SA cooling-rate settings -------------
+            # E1a. SA cooling-rate settings 
             for cooling_rate in cooling_rates:
 
+                T0, mean_increase = estimate_T0(
+                    dist_matrix = DIST_MATRIX,
+                    seed=42,
+                    p0=0.8,
+                    samples=20000
+                )
+
+                #SA parameter configuration and setups
+                TUNING_T0 = round(T0)
+                TUNING_MEVAL = 5000
+                TUNING_SEED = [42,80,100,120,121]
+                cooling_rates = [0.99,0.998]
+                param_config = [{"SEED":s, "INITIAL_TEMPERATURE": TUNING_T0} for s in TUNING_SEED]
+
+                all_tuning_results = {}
+                all_tuning_histories = {}
                 tuning_results = []
                 tuning_histories = []
 
@@ -170,7 +171,7 @@ while True:
                     plt.plot(history_df["Evaluation"], history_df["Temperature"],
                             label=f'CR {cooling_rate:.4f} - Run {run["Run"]}')
 
-            plt.yscale("log")
+            plt.yscale("log") #Scale using log
             plt.title("Temperature Reduction Across All Tuning Runs")
             plt.xlabel("Objective Evaluations")
             plt.ylabel("Temperature (log scale)")
@@ -197,6 +198,7 @@ while True:
             FINAL_SA_COOLING_RATE = best_rate
             FINAL_SA_EVALS = 20000
 
+            #Record the best configuration
             BEST_CONFIG = {
                 "Initial_Temperature": FINAL_SA_T0,
                 "Cooling": FINAL_SA_COOLING_RATE,
@@ -207,10 +209,13 @@ while True:
             for key, value in BEST_CONFIG.items():
                 print(f"{key}: {value}")
 
-            pd.DataFrame([BEST_CONFIG]).to_csv("sa_final_configuration.csv", index=False)
+            pd.DataFrame([BEST_CONFIG]).to_csv("sa_final_configuration.csv", index=False) #Save best configuration 
 
-            # Accepted worsening-move example -----
-            # Run one demonstration using the selected configuration
+            #----------------------------------------------------------------------------
+            #3. SA EXAMPLE
+            #----------------------------------------------------------------------------
+
+            # SA Example Run ============================================================
             ex_tour, ex_dist, ex_hist, ex_worse, ex_evals, ex_rt = simulated_annealing(
                 dist_matrix=DIST_MATRIX,
                 temperature=FINAL_SA_T0,
@@ -224,6 +229,7 @@ while True:
             sa_results(ex_tour, ex_dist, ex_hist, ex_worse, ex_evals, ex_rt, 0)
             pd.DataFrame(ex_hist).to_csv("sa_example_history.csv", index=False)
 
+            # Accepted worsening-move example =============================================
             print("===== EXAMPLE WORSENING MOVE (SEED 0) =====")
             print(f"Best Distance: {ex_dist:.2f} km")
             print(f"Evaluations: {ex_evals}")
@@ -239,7 +245,12 @@ while True:
             else:
                 print("No accepted worsening move in this run.")
 
-            # E1b. GA mutation-rate tuning -----
+            #--------------------------------------------
+            # 4. GA ALGORITHM TUNING
+            #--------------------------------------------
+           
+            # E1b. GA mutation-rate tuning
+
             MUTATION_RATES = [0.05, 0.30]          # low vs high mutation
             TUNING_SEEDS = [100, 101, 102, 103, 104]
 
@@ -260,6 +271,10 @@ while True:
             print("Final GA configuration:", FINAL_GA)
             pd.DataFrame([dict(FINAL_GA, final_runs=30, final_seeds="0-29", max_evals=20000)]).to_csv("ga_parameters.csv", index=False)
 
+            #--------------------------------------------
+            # 5. GA EXAMPLE
+            #--------------------------------------------
+
             # GA example run (seed 0, 20,000 evals) -----
             example_res = run_ga(DIST_MATRIX, seed=0, max_evals=20000, capture_example=True, **FINAL_GA)
             print(f"Example run seed 0: best-found {example_res['best_distance']:.2f} km | evals used {example_res['evals_used']} | runtime {example_res['runtime']:.2f}s")
@@ -274,9 +289,12 @@ while True:
             with open("ga_operator_example.txt", "w", encoding="utf-8") as f:
                 f.write(text)
 
-            # ================= Task E2: FINAL EXPERIMENT (30 runs, seeds 0-29, 20,000 evaluations) =================
-
-            # SA final experiment ----------
+            #--------------------------------------------
+            # 6. FINAL EXPERIMENTS
+            #-------------------------------------------- 
+            
+            #Task E2: Final Experiments (30 runs, seeds 0-29, 20,000 evaluations)
+            # SA final experiment ================================================
             sa_final_results = []
             sa_all_histories = []
 
@@ -370,7 +388,7 @@ while True:
 
             print("SA summary saved successfully!")
 
-            # GA final experiment -----
+            # GA final experiment ================================================
             ga_final_results = []
             ga_all_histories = []
 
@@ -470,7 +488,12 @@ while True:
 
             print("GA summary saved successfully!")
 
-            # ----- SA vs GA summary comparison -----
+            #----------------------------------------------
+            # 7. ALGORITHM COMPARISON
+            #----------------------------------------------
+
+            
+            # SA vs GA summary comparison 
             comparison_df = pd.DataFrame({
                 "Metric": sa_summary["Metric"],
                 "SA": sa_summary["Value"],
@@ -619,7 +642,7 @@ while True:
                 print(describe_example(demo["example"]))
 
         case 5:
-            # Demo: show the SAVED 30-run comparison (nothing is rerun)
+            #Show the saved 30-run comparison
             if not os.path.exists("sa_vs_ga_summary_comparison.csv"):
                 print("No saved results yet. Run option 2 first.")
             else:
