@@ -1,4 +1,4 @@
-#Experiment runner: runs every step in order.
+#Experiment runner
 #Run with:  py run_experiments.py in terminal
 
 import os
@@ -15,42 +15,83 @@ from genetic_algorithm import run_ga, describe_example
 from visualization import plot_city_map, plot_route, sa_results, plot_ga_behaviour
 from tests import run_automated_tests, test_sa, test_ga
 
-# All files the code saves (csv/png/txt) go into the "results" folder
+# Save file to 'results' folder
 os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"), exist_ok=True)
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
 
-# ================= Task B: Data Handling, Validation and Baseline =================
-print(f"Loaded {len(cities_df)} cities successfully.")
-print(cities_df.head())
-
-print(f"Matrix shape: {DIST_MATRIX.shape}")
-print(f"Check d(1, 50): {DIST_MATRIX[0, 49]:.6f} km (Expected: {np.sqrt(205):.6f} km)")
-
+#Baseline Tour 
 random_tour = generate_random_tour(seed=42)
 random_dist = calculate_tour_distance(random_tour, DIST_MATRIX)
-
 nn_tour = generate_nearest_neighbor_tour(DIST_MATRIX, start_city=1)
 nn_dist = calculate_tour_distance(nn_tour, DIST_MATRIX)
 
-print(f"Random Baseline (seed=42): {random_dist:.2f} km")
-print(f"Nearest-Neighbor Baseline (L_NN): {nn_dist:.2f} km")
 
-# ----- Automated Unit Tests -----
-run_automated_tests(cities_df, DIST_MATRIX)
+while True:
+    print("\n======EXPERIMENTS MENU=====")
+    print("0.Exit")
+    print("1. Data Validation and Baselines")
+    print("2. Run All Experiments")
+    print("3. SA Example runs")
+    print("4. GA Example runs")
+    print("5. Show Visualization")
 
-# ----- City Map & Route Visualizations -----
-plot_city_map(cities_df)
-plot_route(cities_df, random_tour, DIST_MATRIX, "Random Baseline (Seed 42)")
-plot_route(cities_df, nn_tour, DIST_MATRIX, "Nearest-Neighbor Baseline")
+    try:
+        choice = int(input("Select choice"))
+    except ValueError:
+        choice = None
+
+    match choice:
+        case 0: 
+            print("Exit experiments")
+            break
+            
+        case 1:
+            #Task B: Data Handling, Validation and Baseline ==================================================
+            print(f"\nLoaded {len(cities_df)} cities successfully.")
+            print(cities_df.head())
+
+            print(f"\nMatrix shape: {DIST_MATRIX.shape}")
+            print(f"\nCheck d(1, 50): {DIST_MATRIX[0, 49]:.6f} km (Expected: {np.sqrt(205):.6f} km)")
+
+            print(f"\nRandom Baseline (seed=42): {random_dist:.2f} km")
+            print(f"\nNearest-Neighbor Baseline (L_NN): {nn_dist:.2f} km")
+
+            # Automated Unit Tests 
+            run_automated_tests(cities_df, DIST_MATRIX)
+
+            # City Map & Route Visualizations
+            plot_city_map(cities_df)
+            plot_route(cities_df, random_tour, DIST_MATRIX, "Random Baseline (Seed 42)")
+            plot_route(cities_df, nn_tour, DIST_MATRIX, "Nearest-Neighbor Baseline")
+
+        case 2: 
+            print("Run All Experiment")
+
+        case 3:
+
+        case _:
+            print("Invalid choice.")
+    
+
+
+
+
+
+
+
+
+
+
+
 
 
 # ================= Task C: Simulated Annealing =================
-# Estimate initial temperature
+# Estimate initial temperature for demo run
 T0, mean_increase = estimate_T0(
     dist_matrix = DIST_MATRIX,
     seed=42,
     p0=0.8,
-    samples=20000
+    samples=1000
 )
 
 print(f"Estimated Initial Temperature: {T0:.2f}")
@@ -78,7 +119,7 @@ test_ga()
 # ----- E1a. SA cooling-rate settings -----
 #Parameter set up
 
-TUNING_T0 = round(T0)
+TUNING_T0 = round(estimate_T0)
 TUNING_MEVAL = 5000
 TUNING_SEED = [42,80,100,120,121]
 
@@ -138,12 +179,12 @@ sa_tuning_summary = pd.concat(all_tuning_results.values()).groupby("Cooling Rate
 print(sa_tuning_summary)
 
 # Original temperature plot
-plt.figure(figsize=(12, 6))
+plt.figure(figsize=(7, 4))
 for cooling_rate, runs in all_tuning_histories.items():
     for run in runs:
         history_df = pd.DataFrame(run["History"])
         plt.plot(history_df["Evaluation"], history_df["Temperature"],
-                 label=f'CR {cooling_rate:.3f} - Run {run["Run"]}')
+                 label=f'CR {cooling_rate:.4f} - Run {run["Run"]}')
 
 plt.yscale("log")
 plt.title("Temperature Reduction Across All Tuning Runs")
@@ -195,7 +236,7 @@ ex_tour, ex_dist, ex_hist, ex_worse, ex_evals, ex_rt = simulated_annealing(
     worsening_tour=True
 )
 
-print("===== EXAMPLE RUN: SEED 0 =====")
+print("===== EXAMPLE WORSENING MOVE (SEED 0) =====")
 print(f"Best Distance: {ex_dist:.2f} km")
 print(f"Evaluations: {ex_evals}")
 print(f"Runtime: {ex_rt:.3f} seconds")
@@ -207,6 +248,10 @@ example_move = explain_worsening_move(ex_worse)
 # Save the example as evidence
 pd.DataFrame([{k: v for k, v in example_move.items() if k not in ("Tour Before", "Tour After")}]).to_csv("sa_worsening_example.csv", index=False)
 
+#
+#
+#
+#
 # ----- E1b. GA mutation-rate tuning -----
 FIXED_GA = dict(pop_size=50, crossover_rate=0.9, tournament_k=3, elite_size=2, mutation_type="inversion")
 MUTATION_RATES = [0.05, 0.30]          # low vs high mutation
@@ -229,8 +274,6 @@ FINAL_GA = dict(FIXED_GA, mutation_rate=FINAL_MUTATION_RATE)
 print("Final GA configuration:", FINAL_GA)
 pd.DataFrame([dict(FINAL_GA, final_runs=30, final_seeds="0-29", max_evals=20000)]).to_csv("ga_parameters.csv", index=False)
 
-# M4 will run the final experiments like this (30 seeds, 20,000 evals, no plotting while timing):
-# results = [run_ga(DIST_MATRIX, seed=s, max_evals=20000, **FINAL_GA) for s in range(30)]
 
 # ----- GA example run (seed 0, 20,000 evals) -----
 example_res = run_ga(DIST_MATRIX, seed=0, max_evals=20000, capture_example=True, **FINAL_GA)
@@ -240,6 +283,8 @@ plot_ga_behaviour(example_res)
 plot_ga_behaviour(example_res)
 pd.DataFrame(example_res["history"], columns=["evals", "best_so_far", "mean_population"]).to_csv("ga_example_history.csv", index=False)
 plot_route(cities_df, example_res["best_tour"], DIST_MATRIX, "GA best-found route (seed 0)")
+
+#===========================================================================================================================================================================
 
 # ----- Worked crossover + mutation example -----
 text = describe_example(example_res["example"])
@@ -252,6 +297,7 @@ demo = run_ga(DIST_MATRIX, seed=0, max_evals=DEMO_EVALS, **FINAL_GA)
 print(f"[DEMO, reduced budget = {DEMO_EVALS} evals] best-found {demo['best_distance']:.2f} km | valid: {validate_tour(demo['best_tour'])} | evals used {demo['evals_used']}")
 plot_ga_behaviour(demo, save="ga_demo_behaviour.png")
 plot_route(cities_df, demo["best_tour"], DIST_MATRIX, f"GA demo route (reduced budget {DEMO_EVALS} evals)")
+
 
 
 # ================= Task E2: FINAL EXPERIMENT (30 runs, seeds 0-29, 20,000 evaluations) =================
