@@ -1,2 +1,0 @@
-pop_size,crossover_rate,tournament_k,elite_size,mutation_type,mutation_rate,final_runs,final_seeds,max_evals
-50,0.9,3,2,inversion,0.3,30,0-29,20000
