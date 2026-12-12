@@ -624,7 +624,7 @@ while True:
 
         case 4:
 
-            # ================= Task D: Genetic Algorithm =================
+            # Task D: Genetic Algorithm ===============================
             # Live-demo cell (reduced budget) -----
             DEMO_EVALS = 2000     # REDUCED budget for live demo only (the saved experiments use 20,000)
 
