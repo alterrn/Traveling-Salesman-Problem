@@ -647,7 +647,7 @@ while True:
                 print("No saved results yet. Run option 2 first.")
             else:
                 print(pd.read_csv("sa_vs_ga_summary_comparison.csv").round(4))
-                for name in ["sa_vs_ga_convergence.png", "sa_vs_ga_boxplot.png"]:
+                for name in ["SA_best_found_route_seed_7_.png","GA_best_found_route_seed_16_.png","sa_vs_ga_convergence.png", "sa_vs_ga_boxplot.png"]:
                     plt.figure(figsize=(9, 6))
                     plt.imshow(mpimg.imread("figures/" + name))
                     plt.axis("off")
