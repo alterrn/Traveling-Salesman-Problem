@@ -186,7 +186,7 @@ def explain_worsening_move(worse_list, min_p=0.1, max_p=0.9):
     diff = [k for k in range(len(before)) if before[k] != after[k]] #Find before and after
     i, j = diff[0], diff[-1]
 
-    print("===== ACCEPTED WORSENING MOVE =====")
+    print("\n===== ACCEPTED WORSENING MOVE =====")
     print(f"Evaluation              : {m['Evaluation']}")
     print(f"Current Distance        : {m['Previous Distance']:.2f} km")
     print(f"Candidate Distance      : {m['New Distance']:.2f} km")
