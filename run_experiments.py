@@ -642,9 +642,6 @@ while True:
             else:
                 print("No accepted worsening move in this demo run. Try another seed.")
 
-           
-
-
         case 4:
 
             # Task D: Genetic Algorithm =================
