@@ -64,6 +64,7 @@ while True:
 
     try:
         choice = int(input("Select choice: "))
+        print("\n")
     except ValueError:
         choice = None
 
@@ -102,6 +103,7 @@ while True:
             #--------------------------------------------
             # 1. RUN ALL TEST
             #--------------------------------------------
+            print("Running test.....")
             run_automated_tests(cities_df, DIST_MATRIX)
             test_sa()
             test_ga()
@@ -204,7 +206,7 @@ while True:
             best_rate = sa_tuning_summary["mean"].idxmin()
             other_rate = [r for r in sa_tuning_summary.index if r != best_rate][0]
 
-            print("Tuning Result:")
+            print("\nTuning Result:")
             print(sa_tuning_summary)
             print(f"\nBest cooling rate (lowest mean): {best_rate:.4f}")
             print(f"Mean: {sa_tuning_summary.loc[best_rate, 'mean']:.3f} km vs {sa_tuning_summary.loc[other_rate, 'mean']:.4f} km for rate {other_rate}")
@@ -247,7 +249,7 @@ while True:
             pd.DataFrame(ex_hist).to_csv("sa_example_history.csv", index=False)
 
             # Accepted worsening-move example =============================================
-            print("===== EXAMPLE WORSENING MOVE (SEED 0) =====")
+            print("\n===== EXAMPLE WORSENING MOVE (SEED 0) =====")
             print(f"Best Distance: {ex_dist:.2f} km")
             print(f"Evaluations: {ex_evals}")
             print(f"Runtime: {ex_rt:.3f} seconds")
@@ -280,12 +282,13 @@ while True:
             tuning = pd.DataFrame(rows)
             tuning.to_csv("ga_tuning_results.csv", index=False)
             tuning_summary = tuning.groupby("mutation_rate")["best_distance"].agg(["mean", "median", "std", "min", "max"]).round(2)
+            print("\n")
             print(tuning_summary)
 
             # Final GA configuration -----
             FINAL_MUTATION_RATE = float(tuning_summary["mean"].idxmin())
             FINAL_GA = dict(FIXED_GA, mutation_rate=FINAL_MUTATION_RATE)
-            print("Final GA configuration:", FINAL_GA)
+            print("\nFinal GA configuration:", FINAL_GA)
             pd.DataFrame([dict(FINAL_GA, final_runs=30, final_seeds="0-29", max_evals=20000)]).to_csv("ga_parameters.csv", index=False)
 
             #--------------------------------------------
@@ -294,7 +297,7 @@ while True:
 
             # GA example run (seed 0, 20,000 evals) -----
             example_res = run_ga(DIST_MATRIX, seed=0, max_evals=20000, capture_example=True, **FINAL_GA)
-            print(f"Example run seed 0: best-found {example_res['best_distance']:.2f} km | evals used {example_res['evals_used']} | runtime {example_res['runtime']:.2f}s")
+            print(f"\nExample run seed 0: best-found {example_res['best_distance']:.2f} km | evals used {example_res['evals_used']} | runtime {example_res['runtime']:.2f}s")
 
             plot_ga_behaviour(example_res, save="figures/ga_example_behaviour.png")
             pd.DataFrame(example_res["history"], columns=["evals", "best_so_far", "mean_population"]).to_csv("ga_example_history.csv", index=False)
@@ -302,6 +305,7 @@ while True:
 
             #Worked crossover + mutation example 
             text = describe_example(example_res["example"])
+            print("\n")
             print(text)
             with open("ga_operator_example.txt", "w", encoding="utf-8") as f:
                 f.write(text)
@@ -315,6 +319,7 @@ while True:
             sa_final_results = []
             sa_all_histories = []
 
+            print("\n")
             for seed in range(30):
 
                 print(f"Running SA experiment {seed + 1}/30 (Seed {seed})...")
@@ -397,7 +402,7 @@ while True:
                 ]
             })
 
-            print("SA SUMMARY STATISTICS")
+            print("\nSA SUMMARY STATISTICS")
             print(sa_summary.round(4))
 
             # Save summary
@@ -409,6 +414,7 @@ while True:
             ga_final_results = []
             ga_all_histories = []
 
+            print("\n")
             for seed in range(30):
 
                 print(f"Running GA experiment {seed + 1}/30 (Seed {seed})...")
@@ -497,7 +503,7 @@ while True:
                 ]
             })
 
-            print("GA SUMMARY STATISTICS")
+            print("\nGA SUMMARY STATISTICS")
             print(ga_summary.round(4))
 
             # Save summary
@@ -517,7 +523,7 @@ while True:
                 "GA": ga_summary["Value"]
             })
 
-            print("SA vs GA SUMMARY COMPARISON")
+            print("\n ======== SA vs GA SUMMARY COMPARISON ========")
             print(comparison_df.round(4))
 
             comparison_df.to_csv(
