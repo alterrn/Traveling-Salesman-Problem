@@ -38,8 +38,6 @@ param_config = [{"SEED":s, "INITIAL_TEMPERATURE": TUNING_T0} for s in TUNING_SEE
 
 all_tuning_results = {}
 all_tuning_histories = {}
-tuning_results = []
-tuning_histories = []
 
 #GA settings (option 2 overwrites FINAL_GA after tuning; option 4 uses the saved tuned value if it exists)
 FIXED_GA = dict(pop_size=50, crossover_rate=0.9, tournament_k=3, elite_size=2, mutation_type="inversion")
@@ -115,6 +113,9 @@ while True:
 
             # E1a. SA cooling-rate settings 
             for cooling_rate in cooling_rates:
+
+                tuning_results = []
+                tuning_histories = []
 
                 #Loop through the parameter
                 for i, params in enumerate(param_config, start=1):
