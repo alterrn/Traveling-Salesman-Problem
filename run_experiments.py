@@ -158,25 +158,25 @@ while True:
             for cr, df_cr in all_tuning_results.items():
                 print(f"\nCooling Rate {cr:.4f}:")
                 print(df_cr)
-
+            
             #Create tuning summary
             sa_tuning_summary = pd.concat(all_tuning_results.values()).groupby("Cooling Rate")["Best Distance"].agg(
                 mean="mean", median="median", std="std", min="min", max="max").round(3)
             print(sa_tuning_summary)
 
-            # Original temperature plot
-            plt.figure(figsize=(7, 4))
+            # Temperature plot
+            plt.figure(figsize=(8, 5))
             for cooling_rate, runs in all_tuning_histories.items():
-                for run in runs:
-                    history_df = pd.DataFrame(run["History"])
-                    plt.plot(history_df["Evaluation"], history_df["Temperature"],
-                            label=f'CR {cooling_rate:.4f} - Run {run["Run"]}')
+                history_df = pd.DataFrame(runs[0]["History"])   
+                plt.plot(history_df["Evaluation"], history_df["Temperature"],
+                         linewidth=2, label=f"Cooling rate {cooling_rate}")
 
-            plt.yscale("log") #Scale using log
-            plt.title("Temperature Reduction Across All Tuning Runs")
+            plt.axhline(1, color="gray", linestyle="--", alpha=0.6)
+            plt.yscale("log")
+            plt.title("SA Cooling Schedule: Temperature vs Evaluations")
             plt.xlabel("Objective Evaluations")
             plt.ylabel("Temperature (log scale)")
-            plt.legend(bbox_to_anchor=(1.05, 1), loc="upper left")
+            plt.legend()
             plt.grid(True, alpha=0.3)
             plt.tight_layout()
             plt.savefig("figures/sa_tuning_temperature.png", dpi=200, bbox_inches="tight")
