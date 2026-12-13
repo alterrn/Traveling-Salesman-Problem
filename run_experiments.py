@@ -162,7 +162,6 @@ while True:
             #Create tuning summary
             sa_tuning_summary = pd.concat(all_tuning_results.values()).groupby("Cooling Rate")["Best Distance"].agg(
                 mean="mean", median="median", std="std", min="min", max="max").round(3)
-            print(sa_tuning_summary)
 
             # Temperature plot
             plt.figure(figsize=(8, 5))
@@ -206,7 +205,7 @@ while True:
             other_rate = [r for r in sa_tuning_summary.index if r != best_rate][0]
 
             print("Tuning Result:")
-            print(sa_tuning_summary[["mean", "std", "min", "max"]])
+            print(sa_tuning_summary)
             print(f"\nBest cooling rate (lowest mean): {best_rate:.4f}")
             print(f"Mean: {sa_tuning_summary.loc[best_rate, 'mean']:.3f} km vs {sa_tuning_summary.loc[other_rate, 'mean']:.4f} km for rate {other_rate}")
             print(f"Std : {sa_tuning_summary.loc[best_rate, 'std']:.3f} km vs {sa_tuning_summary.loc[other_rate, 'std']:.4f} km for rate {other_rate}")
