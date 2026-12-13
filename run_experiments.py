@@ -182,6 +182,23 @@ while True:
             plt.savefig("figures/sa_tuning_temperature.png", dpi=200, bbox_inches="tight")
             plt.close()
 
+            #Tuning Convergence Plot of best-performing seed for each cooling rate
+            fig, axes = plt.subplots(1, 2, figsize=(14, 5), sharey=True)
+            for ax, (cooling_rate, runs) in zip(axes, all_tuning_histories.items()):
+                best_run = min(runs, key=lambda r: r["Best Distance"])   # seed with the lowest final distance
+                history_df = pd.DataFrame(best_run["History"])
+
+                ax.plot(history_df["Evaluation"], history_df["Current Distance"],alpha=0.5, label="Current distance")
+                ax.plot(history_df["Evaluation"], history_df["Best Distance"], linewidth=2, label="Best-so-far distance")
+                ax.set_title(f"Cooling rate {cooling_rate} (seed {best_run['Seed']}, {best_run['Best Distance']:.2f} km)")
+                ax.set_xlabel("Objective Evaluations")
+                ax.grid(True, alpha=0.3)
+                ax.legend()
+            axes[0].set_ylabel("Route Distance (km)")
+            plt.tight_layout()
+            plt.savefig("figures/sa_tuning_best_seed_convergence.png", dpi=200, bbox_inches="tight")
+            plt.close()
+
             pd.concat(all_tuning_results.values()).to_csv("sa_tuning_results.csv", index=False)
 
             # Select the cooling rate with the lowest mean best distance
